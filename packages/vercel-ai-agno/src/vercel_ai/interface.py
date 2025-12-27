@@ -8,7 +8,7 @@ Reference: https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from agno.os.interfaces.base import BaseInterface
 from fastapi.routing import APIRouter
@@ -100,11 +100,11 @@ class VercelAI(BaseInterface):
         self.agent = agent
         self.team = team
         self.prefix = prefix
-        self.tags: list[str | Enum] = tags or ["VercelAI"]
+        self.tags = cast(list[str], tags if tags is not None else ["VercelAI"])
         self.agno_api_url = agno_api_url
         self.router: APIRouter | None = None
 
-    def get_router(self, use_async: bool = True) -> APIRouter:
+    def get_router(self, use_async: bool = True, **kwargs) -> APIRouter:
         """
         Build and return the FastAPI router with Vercel AI SDK endpoints.
 
@@ -119,7 +119,9 @@ class VercelAI(BaseInterface):
         Returns:
             Configured APIRouter ready to be included in a FastAPI app.
         """
-        self.router = APIRouter(prefix=self.prefix, tags=self.tags)
+        self.router = APIRouter(
+            prefix=self.prefix, tags=cast(list[str | Enum] | None, self.tags)
+        )
 
         self.router = attach_routes(
             router=self.router,
