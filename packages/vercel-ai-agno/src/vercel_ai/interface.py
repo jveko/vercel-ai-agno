@@ -10,6 +10,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from agno.os.interfaces.base import BaseInterface
 from fastapi.routing import APIRouter
 
 from .router import attach_routes, attach_session_routes
@@ -17,12 +18,11 @@ from .router import attach_routes, attach_session_routes
 if TYPE_CHECKING:
     from agno.agent import Agent
     from agno.agent.remote import RemoteAgent
-    from agno.os.interfaces.base import BaseInterface
     from agno.team import Team
     from agno.team.remote import RemoteTeam
 
 
-class VercelAI:
+class VercelAI(BaseInterface):
     """
     Vercel AI SDK interface for Agno agents and teams.
 
@@ -104,7 +104,7 @@ class VercelAI:
         self.agno_api_url = agno_api_url
         self.router: APIRouter | None = None
 
-    def get_router(self) -> APIRouter:
+    def get_router(self, use_async: bool = True) -> APIRouter:
         """
         Build and return the FastAPI router with Vercel AI SDK endpoints.
 
@@ -112,6 +112,9 @@ class VercelAI:
         - POST {prefix}/chat - Stream chat completions
         - GET {prefix}/status - Health check
         - GET {prefix}/chat/{session_id} - Get session history
+
+        Args:
+            use_async: Whether to use async handlers (always True for this interface).
 
         Returns:
             Configured APIRouter ready to be included in a FastAPI app.
@@ -130,9 +133,3 @@ class VercelAI:
         )
 
         return self.router
-
-
-# Register as BaseInterface for type checking
-# This allows VercelAI to be used with AgentOS interfaces parameter
-if TYPE_CHECKING:
-    _: type[BaseInterface] = VercelAI  # type: ignore[assignment]

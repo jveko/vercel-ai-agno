@@ -773,7 +773,7 @@ async def map_agno_stream(
     from agno.run.team import TeamRunEvent
 
     try:
-        from agno.agent import ReasoningContentDeltaEvent
+        from agno.agent import ReasoningContentDeltaEvent  # type: ignore[attr-defined]
     except ImportError:
         ReasoningContentDeltaEvent = None  # type: ignore[assignment, misc]
 
@@ -840,8 +840,9 @@ async def map_agno_stream(
     except asyncio.CancelledError:
         # Client disconnected - cleanup and re-raise
         logger.debug("Stream cancelled by client")
-        if hasattr(agno_stream, "aclose"):
-            await agno_stream.aclose()
+        aclose = getattr(agno_stream, "aclose", None)
+        if aclose is not None:
+            await aclose()
         raise
 
     except StreamProcessingError as e:
